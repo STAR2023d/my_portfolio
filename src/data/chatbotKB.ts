@@ -1,4 +1,5 @@
 // Chatbot knowledge base — extracted from portfolio website content
+import { LINKS } from "../lib/links";
 
 export interface IntentConfig {
   patterns: string[];
@@ -9,11 +10,13 @@ export interface ChatbotKnowledgeBase {
   profile: {
     name: string;
     roles: string[];
+    interests: string[];
     location: string;
     email: string;
     github: string;
     portfolio: string;
     experience: string;
+    tiktok: string;
     experienceJob: {
       company: string;
       period: string;
@@ -41,11 +44,13 @@ export interface ChatbotKnowledgeBase {
 export const chatbotKnowledgeBase: ChatbotKnowledgeBase = {
   profile: {
     name: "Dan Kamau Mwaura",
-    roles: ["Full Stack Developer", "AI Engineer", "Flutter Developer"],
+    roles: ["Full Stack Developer", "AI Engineer", "Flutter Developer", "Web Developer"],
+    interests: ["IoT", "robotics"],
     location: "Kenya",
-    email: "mwauradan37@gmail.com",
-    github: "https://github.com/STAR2023d",
+    email: LINKS.email,
+    github: LINKS.github,
     portfolio: "https://dan-kamau-mwaura-portfolio.vercel.app",
+    tiktok: "https://www.tiktok.com/@dan_kamau_mwaura",
     experience: "2023 – Present",
     experienceJob: {
       company: "Freelance Full Stack Developer & AI Engineer",
@@ -164,23 +169,23 @@ export const chatbotKnowledgeBase: ChatbotKnowledgeBase = {
       keywords: ["year", "2023", "present", "since", "career", "experience", "history"],
     },
     contact: {
-      patterns: ["contact", "email", "reach", "hire", "available for", "how to reach"],
-      keywords: ["email", "phone", "contact", "hire", "reach", "available", "collaboration", "hire"],
+      patterns: ["contact", "email", "reach", "hire", "available for", "how to reach", "tiktok", "social media"],
+      keywords: ["email", "phone", "contact", "hire", "reach", "available", "collaboration", "tiktok", "social"],
     },
     projects: {
-      patterns: ["project", "work", "what have you built", "portfolio"],
-      keywords: ["project", "built", "shop", "rag", "tutor", "projects", "portfolio"],
+      patterns: ["project", "your work", "what have you built", "portfolio"],
+      keywords: ["built"],
     },
     tech: {
       patterns: ["technology", "tech stack", "technologies", "skills", "what do you know"],
       keywords: ["tech", "language", "framework", "tool", "stack", "skill", "technology", "react", "flutter", "python", "node", "django", "postgresql", "mongodb", "firebase", "supabase", "langchain", "openai"],
     },
     ai: {
-      patterns: ["ai", "machine learning", "llm", "agent", "rag"],
+      patterns: ["ai", "ai technologies", "machine learning", "llm", "agent", "rag"],
       keywords: ["ai", "machine learning", "llm", "agent", "rag", "openai", "langchain", "langgraph", "embedding", "vector", "fine-tuning", "llm"],
     },
     scienceRag: {
-      patterns: ["science rag", "science rag analyzer"],
+      patterns: ["science", "science rag", "science rag analyzer"],
       keywords: ["science", "rag", "pdf", "textbook", "integrated science", "analyzer"],
     },
     shop: {
@@ -207,11 +212,12 @@ export type ChatbotResponses = Record<string, string[]>;
 export const chatbotResponses: ChatbotResponses = {
   about: [
     `I'm **${chatbotKnowledgeBase.profile.name}**. I work as a ${chatbotKnowledgeBase.profile.roles.join(", ")}.`,
-    `I'm based in ${chatbotKnowledgeBase.profile.location} and have been working as a Freelance Full Stack Developer & AI Engineer since ${chatbotKnowledgeBase.profile.experience}.`,
+    `I'm also an ${chatbotKnowledgeBase.profile.interests.join(" and ")} enthusiast.`,
+    `I'm based in ${chatbotKnowledgeBase.profile.location} and work as a ${chatbotKnowledgeBase.profile.experienceJob.company} (${chatbotKnowledgeBase.profile.experience}).`,
     ` ${chatbotKnowledgeBase.profile.summary}`,
   ],
   experience: [
-    `I've been working as a Freelance Full Stack Developer & AI Engineer since ${chatbotKnowledgeBase.profile.experience}.`,
+    `I work as a ${chatbotKnowledgeBase.profile.experienceJob.company} (${chatbotKnowledgeBase.profile.experience}).`,
     ` ${chatbotKnowledgeBase.profile.experienceJob.description}`,
     `I focus on building full stack applications, AI-powered systems and scalable SaaS products.`,
   ],
@@ -219,6 +225,7 @@ export const chatbotResponses: ChatbotResponses = {
     `You can reach me at **${chatbotKnowledgeBase.profile.email}**.`,
     `I'm available for freelance projects, remote opportunities and AI-focused collaborations.`,
     `Check out my GitHub: ${chatbotKnowledgeBase.profile.github} or my portfolio: ${chatbotKnowledgeBase.profile.portfolio}.`,
+    `Follow me on TikTok: ${chatbotKnowledgeBase.profile.tiktok}`,
   ],
   projects: [
     "Here are my selected projects:",

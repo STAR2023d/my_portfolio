@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import "./ChatbotWidget.css";
 import { chatbotKnowledgeBase, chatbotResponses } from "../data/chatbotKB";
+import { matchIntent } from "../lib/matchIntent";
 
 interface ChatMessage {
   type: "bot" | "user";
@@ -12,6 +13,32 @@ interface ChatbotWidgetProps {
   initMessage?: string;
   position?: "right" | "left";
 }
+
+// Renders the small subset of Markdown used in bot replies: **bold**, plus
+// clickable URLs and email addresses.
+const INLINE_TOKEN =
+  /(\*\*.+?\*\*|https?:\/\/\S*[^\s.,!?;:)*]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
+
+const renderInline = (text: string): React.ReactNode[] =>
+  text.split(INLINE_TOKEN).map((part, i) => {
+    // split() with one capture group puts the matched tokens at odd indexes
+    if (i % 2 === 0) return part;
+    if (part.startsWith("**")) {
+      return <strong key={i}>{renderInline(part.slice(2, -2))}</strong>;
+    }
+    if (/^https?:/.test(part)) {
+      return (
+        <a key={i} href={part} target="_blank" rel="noopener noreferrer">
+          {part}
+        </a>
+      );
+    }
+    return (
+      <a key={i} href={`mailto:${part}`}>
+        {part}
+      </a>
+    );
+  });
 
 const ChatbotWidget: React.FC<ChatbotWidgetProps> = ({
   initMessage = "Hello! I'm your guide to Dan's work. Ask me about his projects, skills, or how to reach him.",
@@ -88,51 +115,12 @@ const ChatbotWidget: React.FC<ChatbotWidgetProps> = ({
       }
     } catch (err) {
       // Client-side fallback
-      const reply = matchIntent(trimmed);
+      const reply = chatbotResponses[matchIntent(trimmed)].join("\n");
       setMessages((prev) => [...prev, { type: "bot", text: reply }]);
     } finally {
       setIsLoading(false);
       setShowSuggestions(false);
     }
-  };
-
-  // Client-side intent matching (fallback)
-  const matchIntent = (text: string): string => {
-    const lower = text.toLowerCase();
-    const keywords = extractKeywords(text);
-
-    const intentNames = Object.keys(chatbotKnowledgeBase.intents);
-    for (const intentName of intentNames) {
-      const intentData = chatbotKnowledgeBase.intents[intentName];
-      if (!intentData) continue;
-      let score = 0;
-
-      for (const pattern of intentData.patterns) {
-        if (lower.includes(pattern)) {
-          score += 10;
-        }
-      }
-
-      for (const keyword of intentData.keywords) {
-        if (keywords.some((k) => k.includes(keyword))) {
-          score += 5;
-        }
-      }
-
-      if (score > 0) {
-        return chatbotResponses[intentName].join("\n");
-      }
-    }
-
-    return chatbotResponses.default.join("\n");
-  };
-
-  const extractKeywords = (text: string): string[] => {
-    return text
-      .toLowerCase()
-      .replace(/[^\w\s]/g, "")
-      .split(/\s+/)
-      .filter((w) => w.length > 2);
   };
 
   // Quick questions
@@ -207,7 +195,7 @@ const ChatbotWidget: React.FC<ChatbotWidgetProps> = ({
               )}
               <div className="chatbot-bubble">
                 {msg.text.split("\n").map((line, li) => (
-                  <div key={li}>{line}</div>
+                  <div key={li}>{msg.type === "bot" ? renderInline(line) : line}</div>
                 ))}
                 {msg.suggestions && msg.suggestions.length > 0 && (
                   <div className="chatbot-suggestions">
@@ -262,7 +250,12 @@ const ChatbotWidget: React.FC<ChatbotWidgetProps> = ({
               placeholder="Type a message..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
               rows={1}
             />
             <button
@@ -317,7 +310,7 @@ const ChatbotWidget: React.FC<ChatbotWidgetProps> = ({
 
       {/* Press hint */}
       <div className="chatbot-hint">
-        <kbd>Esc</kbd> close · <kbd>Ctrl</kbd> + <kbd>K</kbd> search
+        <kbd>Esc</kbd> close
       </div>
     </>
   );

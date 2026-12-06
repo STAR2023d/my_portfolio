@@ -204,6 +204,12 @@
   font-style: normal;
 }
 
+.chatbot-bubble a {
+  color: var(--chatbot-primary);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
 /* ========== Suggestions ========== */
 .chatbot-suggestions {
   margin-top: 8px;
