@@ -1,4 +1,5 @@
-# Senior Developer Portfolio Starter
+# DAN KAMAU MWAURA
+
 
 ## Setup
 
